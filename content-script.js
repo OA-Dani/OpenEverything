@@ -6,7 +6,6 @@ let is_key_pressed = false
 const all_links = Array.from(document.querySelectorAll("a"))
 const links_and_positions = {}
 for (let i in all_links) {
-    console.log(all_links[i])
     const element_relative_position = all_links[i].getBoundingClientRect()
     element_absolute_top = window.scrollY + element_relative_position.y
     element_absolute_left = window.scrollX + element_relative_position.x
@@ -28,10 +27,12 @@ select_box.style.position = "absolute"
 select_box.setAttribute("id", "select_box")
 select_box.style = `
     position:absolute;
-    background-color:red;
+    background-color:transparent;
     width:0px;
     height:0px;
     z-index:99;
+    border:5px solid red;
+    box-sizing: border-box;
     `
 
 document.addEventListener("keydown", (e) => {
@@ -86,3 +87,10 @@ document.addEventListener("mousemove", (e) => {
     sb.style.width = (e.pageX - parseInt(sb.style.left)) + "px"
     // get all links then compare positions to select box
 })
+
+document.body.addEventListener("change", (event) => {
+    // TODO if new element and is "a" tag element then add to position list
+    console.log("loaded")
+    console.log(event)
+
+ })
