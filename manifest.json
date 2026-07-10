@@ -1,0 +1,22 @@
+{
+    "manifest_version": 3,
+    "name": "Open Everything",
+    "description": "A chrome extension that lets you open multiple links by holding a hotkey and dragging your mouse over them. ",
+    "version": "1.0",
+    "content_scripts": [
+        {
+            "js": [
+                "content-script.js"
+            ],
+            "matches": [
+                "https://*/*"
+            ],
+            "run_at": "document_idle",
+            "match_about_blank":true
+        }
+    ],
+    "permissions": [
+        "scripting",
+        "activeTab"
+    ]
+}
