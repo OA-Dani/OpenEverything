@@ -12,7 +12,7 @@ for (let i in all_links) {
     element_absolute_right = element_absolute_left + element_relative_position.width
     element_absolute_bottom = element_absolute_top + element_relative_position.height
     links_and_positions[all_links[i]] = {
-        node:all_links[i],
+        node: all_links[i],
         x0: element_absolute_left,
         x1: element_absolute_right,
         y0: element_absolute_top,
@@ -88,9 +88,8 @@ document.addEventListener("mousemove", (e) => {
     // get all links then compare positions to select box
 })
 
-document.body.addEventListener("change", (event) => {
-    // TODO if new element and is "a" tag element then add to position list
-    console.log("loaded")
-    console.log(event)
+const observer = new MutationObserver((mutation_list, observer) => {
+    console.log(mutation_list)
+})
 
- })
+observer.observe(document.body, { attributes: true, childList: true, subtree: true })
