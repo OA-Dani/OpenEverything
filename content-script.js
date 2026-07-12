@@ -3,25 +3,38 @@ let shortcut_mouse_button = "0" // 0-4 -> left, middle, right, back, forward
 let is_mouse_button_pressed = false
 let is_key_pressed = false
 
-const all_links = Array.from(document.querySelectorAll("a"))
-const links_and_positions = {}
-for (let i in all_links) {
-    const element_relative_position = all_links[i].getBoundingClientRect()
+const checkSelectBoxCollision = (select_box_absolute_positions, element_absolute_positions) => {
+
+}
+
+const getElementAbsolutePosition = (node) => {
+    const element_relative_position = node.getBoundingClientRect()
     element_absolute_top = window.scrollY + element_relative_position.y
     element_absolute_left = window.scrollX + element_relative_position.x
     element_absolute_right = element_absolute_left + element_relative_position.width
     element_absolute_bottom = element_absolute_top + element_relative_position.height
-    links_and_positions[all_links[i]] = {
-        node: all_links[i],
+    return {
+        node: node,
         x0: element_absolute_left,
         x1: element_absolute_right,
-        y0: element_absolute_top,
-        y1: element_absolute_bottom
+        y0: element_absolute_bottom,
+        y1: element_absolute_top
     }
+}
+
+const all_links = Array.from(document.querySelectorAll("a"))
+const links_and_positions = {}
+for (let i in all_links) {
+    links_and_positions[all_links[i]] = getElementAbsolutePosition(all_links[i])
 }
 console.log(links_and_positions)
 
-
+const select_box_absolute_positions = {
+    x0: 0,
+    x1: 0,
+    y0: 0,
+    y1: 0
+}
 const select_box = document.createElement("div")
 select_box.style.position = "absolute"
 select_box.setAttribute("id", "select_box")
@@ -34,10 +47,18 @@ select_box.style = `
     border:5px solid red;
     box-sizing: border-box;
     `
+window.addEventListener("blur", (e) => {
+    console.log("Lost focus")
+    is_key_pressed = false
+})
 
 document.addEventListener("keydown", (e) => {
-    if (e.key != shortcut_key) { return }
+    console.log(e.key)
+    if (e.key != shortcut_key) {
+        return
+    }
     is_key_pressed = true
+
 
 
 })
@@ -78,6 +99,7 @@ document.addEventListener("mousedown", (e) => {
 document.addEventListener("mouseup", (e) => {
     if (e.button != shortcut_mouse_button) { return }
     is_mouse_button_pressed = false
+    document.getElementById("select_box")
 })
 
 document.addEventListener("mousemove", (e) => {
@@ -89,7 +111,23 @@ document.addEventListener("mousemove", (e) => {
 })
 
 const observer = new MutationObserver((mutation_list, observer) => {
-    console.log(mutation_list)
-})
+    for (const mutation of mutation_list) {
+        if (mutation.addedNodes.length <= 0) { continue }
+        for (const added_node of mutation.addedNodes) {
+            added_node_anchor_list = added_node.getElementsByTagName("a")
+            if (added_node_anchor_list.length <= 0) {
 
-observer.observe(document.body, { attributes: true, childList: true, subtree: true })
+                continue
+            }
+            for (const added_node_anchor of added_node_anchor_list) {
+                if (!added_node_anchor.href || added_node_anchor.href.length < 1) { continue }
+                links_and_positions[added_node_anchor] = getElementAbsolutePosition(added_node_anchor)
+
+            }
+
+        }
+    }
+}
+)
+
+observer.observe(document.body, { attributes: false, childList: true, subtree: true })
